@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order confirmed · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="confirmation">
+<main id="main"><div class="wrap">
+<div id="cf"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!OH.Auth.require("account.html")) return;
+  const t=I18N.t, o=OH.Orders.mine().find(x=>x.id===OH.qs.get("order")), el=document.getElementById("cf");
+  if(!o){ el.innerHTML=`<div class="notice err" data-testid="order-not-found">${t("We couldn't find that order.")}</div>`; return; }
+  el.innerHTML=`<div class="card" style="max-width:720px">
+   <h1 style="margin-top:0" data-testid="confirm-title">${t("Thank you, your eggs are on their way!")}</h1>
+   <p>${t("Order number")} <b data-testid="order-number">${o.id}</b></p>
+   <table><tbody>${o.lines.map(l=>`<tr><td>${l.qty} × ${OH.productById(l.id)?OH.productById(l.id).name:l.name}</td><td style="text-align:right">${OH.money(l.line)}</td></tr>`).join("")}
+   <tr><td><b>${t("Total paid (fake)")}</b></td><td style="text-align:right" data-testid="order-total"><b>${OH.money(o.total)}</b></td></tr></tbody></table>
+   <p class="muted small">${o.delivery==="pickup"?t("Pick up at the farm from tomorrow."):t("Home delivery in 2–3 working days.")} ${t("Payment")}: ${t({card:"Card",bancontact:"Bancontact",invoice:"Invoice"}[o.pay])}.</p>
+   <a class="btn" href="account.html">${t("View my orders")}</a> <a class="btn secondary" href="shop.html">${t("Keep shopping")}</a></div>`;
+});
+</script>
+</body>
+</html>

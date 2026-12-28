@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breed · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="breed">
+<main id="main"><div class="wrap">
+<p class="small"><a href="wiki.html#breeds" data-t>← All breeds</a></p>
+<div id="breed-root" data-testid="breed-page"><p>…</p></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const G = Genetics, t=I18N.t, root = document.getElementById("breed-root");
+  const b = BREEDS.find(x=>x.id===OH.qs.get("b"));
+  if(!b){ root.innerHTML = `<div class="notice err" data-testid="breed-not-found">${t("Breed not found.")} <a href="wiki.html#breeds">${t("See all breeds")}</a>.</div>`; return; }
+  const F = f=>I18N.breed(b,f), N=x=>I18N.breed(x,"name"), name=F("name");
+  document.title = name+" · The Olive Hen";
+  const hex = G.eggHex(b.blue,b.brown), cname = G.label(G.colorName(b.blue,b.brown), b.speckle>=1.5);
+  const spk = t(G.speckleName(b.speckle));
+  const blueTxt = b.blue===2?t("Two copies (pure): passes blue to every chick"):b.blue===1?t("One copy: passes blue to about half the chicks"):t("None: adds no blue");
+  const partners = BREEDS.filter(x=>x.id!==b.id && (b.blue>0 ? x.blue===0 && x.brown>=4 : x.blue===2)).map(x=>{
+    const r = b.blue>0 ? G.cross(x,b) : G.cross(b,x);
+    return {x, r, o:r.outcomes[0]};
+  }).sort((p,q)=>q.o.brown-p.o.brown).slice(0,4);
+  const fam = {blue:"Blue egg layer",brown:"Brown egg layer",white:"White / cream egg layer",mixed:"Mixed egg colours"}[b.family];
+  root.innerHTML = `
+  <div class="hero" style="grid-template-columns:1.3fr 1fr">
+    <div>
+      <span class="pill">${t(fam)}</span>${b.speckle>=1.5?`<span class="pill terra">${t("Speckled eggs")}</span>`:''}
+      <h1 data-testid="breed-name">${name}</h1>
+      <p class="lead">${F("summary")}</p>
+      <p class="muted small">${t("Origin")}: ${F("origin")} · ${F("developed")}</p>
+    </div>
+    <div class="card egg-big">${Art.eggSVG(hex,b.speckle,b.id,{label:t("{name} egg",{name})+", "+cname,testid:"breed-egg"})}
+      <div><div class="stat-label">${t("Egg colour")}</div><div style="font-size:1.4rem;font-weight:700" data-testid="breed-egg-color">${cname}</div><code data-testid="breed-egg-hex">${hex}</code></div></div>
+  </div>
+
+  <div class="highlight-box">
+    <div class="card"><div class="stat" data-testid="eggs-per-year">${b.eggsPerYear[0]}–${b.eggsPerYear[1]}</div><div class="stat-label">${t("eggs per hen per year")}</div></div>
+    <div class="card"><div class="stat">${I18N.num(Math.round((b.eggsPerYear[0]+b.eggsPerYear[1])/2/52*10)/10)}</div><div class="stat-label">${t("eggs per week (average)")}</div></div>
+    <div class="card"><div style="font-size:1.1rem;font-weight:700;margin-top:6px">${F("eggSize")}</div><div class="stat-label">${t("egg size")}</div></div>
+    <div class="card"><div class="stat" style="color:var(--olive-d)">${OH.money(b.price)}</div><div class="stat-label">${t("per egg in our shop")}</div><a class="btn small" style="margin-top:8px" href="shop.html#p-${b.id}" data-testid="breed-buy">${t("Buy eggs")}</a></div>
+  </div>
+
+  <h2>${t("Hen and rooster")}</h2>
+  <div class="photo-pair">
+    <figure class="photo" style="margin:0"><div class="frame" id="ph-hen">${Art.chickenSVG(b.art,"hen",{title:t("{name} hen (illustration)",{name})})}</div><figcaption class="cap" id="cap-hen">${t("{name} hen: loading photo…",{name})}</figcaption></figure>
+    <figure class="photo" style="margin:0"><div class="frame" id="ph-rooster">${Art.chickenSVG(b.art,"rooster",{title:t("{name} rooster (illustration)",{name})})}</div><figcaption class="cap" id="cap-rooster">${t("{name} rooster: loading photo…",{name})}</figcaption></figure>
+  </div>
+  <h3>${t("Illustrations")}</h3>
+  <div class="grid g2"><div class="card" style="text-align:center"><div style="max-width:220px;margin:auto">${Art.chickenSVG(b.art,"hen",{title:t("{name} hen (illustration)",{name})})}</div><b>${t("Hen")}</b></div>
+    <div class="card" style="text-align:center"><div style="max-width:220px;margin:auto">${Art.chickenSVG(b.art,"rooster",{title:t("{name} rooster (illustration)",{name})})}</div><b>${t("Rooster")}</b></div></div>
+
+  <h2>${t("The eggs")}</h2>
+  <div class="grid g2" style="align-items:start">
+    <div>
+      <p>${F("eggs")}</p>
+      <table class="facts"><tbody>
+        <tr><td>${t("Shell colour")}</td><td>${F("eggColor")}</td></tr>
+        <tr><td>${t("Our colour code")}</td><td><span class="swatch" style="background:${hex}"></span>${cname} · <code>${hex}</code></td></tr>
+        <tr><td>${t("Blue gene (oocyan)")}</td><td>${blueTxt}</td></tr>
+        <tr><td>${t("Brown coating")}</td><td>${I18N.num(b.brown)}/10</td></tr>
+        <tr><td>${t("Speckles")}</td><td data-testid="breed-speckles">${spk}</td></tr>
+        <tr><td>${t("Eggs per year")}</td><td>${b.eggsPerYear[0]}–${b.eggsPerYear[1]}</td></tr>
+        <tr><td>${t("Egg size")}</td><td>${F("eggSize")}</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><h3 style="margin-top:0">${t("A week of eggs")}</h3><p class="small muted">${t("Shade varies a little from egg to egg and gets lighter later in the season.")}</p>
+      <div class="carton" id="week"></div></div>
+  </div>
+
+  <h3>${b.blue>0?t("Best dark-egg roosters to make olive eggers with this hen"):t("Best blue-egg partners for olive eggers")}</h3>
+  ${partners.length?`<div class="grid g2">${partners.map(p=>`<div class="outcome">${Art.eggSVG(p.o.hex,p.o.speckle,p.x.id+b.id)}<div><b>${N(p.r.rooster)} ♂ × ${N(p.r.hen)} ♀</b><br>${t("{p}% of daughters: {c}",{p:I18N.num(p.o.probability),c:I18N.lower(p.o.name)})} <code class="small">${p.o.hex}</code><br><a class="small" href="cross.html?rooster=${p.r.rooster.id}&hen=${p.r.hen.id}">${t("Open in egg colour tool")}</a></div></div>`).join("")}</div>`
+   :`<p class="muted">${t("This breed adds little brown coating, so its crosses with blue layers give pale blue to mint rather than olive.")} <a href="cross.html?rooster=${b.id}&hen=araucana">${t("Try it in the egg colour tool")}</a>.</p>`}
+
+  <h2>${t("Breed facts")}</h2>
+  <table class="facts"><tbody>
+    <tr><td>${t("Origin")}</td><td>${F("origin")}</td></tr><tr><td>${t("Developed")}</td><td>${F("developed")}</td></tr>
+    <tr><td>${t("Weight")}</td><td>${t("Hen")} ${I18N.num(b.weightHen)} · ${t("Rooster")} ${I18N.num(b.weightRooster)}</td></tr>
+    <tr><td>${t("Comb")}</td><td>${F("comb")}</td></tr><tr><td>${t("Earlobes")}</td><td>${F("earlobes")}</td></tr>
+    <tr><td>${t("Temperament")}</td><td>${F("temperament")}</td></tr><tr><td>${t("Broodiness")}</td><td>${F("broody")}</td></tr>
+    <tr><td>${t("Hardiness")}</td><td>${F("hardiness")}</td></tr><tr><td>${t("Varieties")}</td><td>${F("varieties")}</td></tr>
+  </tbody></table>
+  <h2>${t("History")}</h2><p>${F("history")}</p>
+  <h2>${t("Appearance")}</h2><p>${F("appearance")}</p>
+  <h2>${t("Keeping them")}</h2><p>${F("care")}</p>
+  <div class="notice"><b>${t("Fun fact:")}</b> ${F("funFact")}</div>
+  <h2>${t("Sources")}</h2>
+  <ul class="src">
+    <li><a href="https://${I18N.lang}.wikipedia.org/w/index.php?search=${encodeURIComponent(b.name.replace(/ \(.*\)/,""))}" target="_blank" rel="noopener">Wikipedia: ${name}</a></li>
+    <li><a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(b.photo.hen)}" target="_blank" rel="noopener">${t("Wikimedia Commons: photos of {name} chickens",{name})}</a></li>
+    <li><a href="wiki.html#sources">${t("Genetics sources (egg wiki)")}</a></li>
+  </ul>
+  <p class="small muted">${t("Breed facts are typical ranges; real birds vary by line and by keeper. Draft content: check facts before using them outside this test site.")}</p>`;
+
+  const r = Art.rng(Art.hashStr(b.id));
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  document.getElementById("week").innerHTML = days.map((d,i)=>{
+    const br = Math.max(0,Math.min(10,b.brown + (r()-0.5)*1.2 - i*0.08));
+    const sp = b.speckle>0 ? Math.max(0,b.speckle+(r()-0.5)) : 0;
+    return `<figure style="margin:0;text-align:center;font-size:.7rem">${Art.eggSVG(G.eggHex(b.blue,br),sp,b.id+d,{label:t(d)})}<br>${t(d)}</figure>`;}).join("");
+
+  ["hen","rooster"].forEach(sex=>{
+    const S = sex==="hen"?t("Hen"):t("Rooster");
+    OH.commonsPhoto(b.photo[sex]).then(p=>{
+      document.getElementById("ph-"+sex).innerHTML = `<img src="${p.src}" alt="${OH.esc(name+" "+S.toLowerCase())}" loading="lazy" data-testid="photo-${sex}">`;
+      document.getElementById("cap-"+sex).innerHTML = `${S} · ${t("Photo")}: ${OH.esc(p.artist)}, <a href="${p.page}" target="_blank" rel="noopener">${OH.esc(p.license)}</a>, ${t("via Wikimedia Commons. Search result: may not show this exact breed.")}`;
+    }).catch(()=>{
+      document.getElementById("cap-"+sex).textContent = `${S} · ${t("Illustration (photo could not be loaded)")}`;
+    });
+  });
+});
+</script>
+</body>
+</html>

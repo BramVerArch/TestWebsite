@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="account">
+<main id="main"><div class="wrap">
+<div id="acc"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!OH.Auth.require("account.html")) return;
+  const t=I18N.t, u=OH.Auth.user(), orders=OH.Orders.mine();
+  document.getElementById("acc").innerHTML=`<h1 data-testid="account-title">${t("My account")}</h1>
+   <div class="card"><p>${t("Logged in as")} <b>${u.name}</b> (${u.email})</p><button class="btn secondary" id="logout" data-testid="logout">${t("Log out")}</button></div>
+   <h2>${t("My orders")}</h2>
+   ${orders.length?`<div class="card"><table data-testid="orders-table"><thead><tr><th>${t("Order")}</th><th>${t("Date")}</th><th>${t("Eggs")}</th><th>${t("Total")}</th></tr></thead><tbody>
+   ${orders.map(o=>`<tr><td><a href="confirmation.html?order=${o.id}">${o.id}</a></td><td>${new Date(o.date).toLocaleDateString(document.documentElement.lang)}</td><td>${o.lines.reduce((s,l)=>s+l.qty,0)}</td><td>${OH.money(o.total)}</td></tr>`).join("")}</tbody></table></div>`
+   :`<p class="muted" data-testid="no-orders">${t("No orders yet.")}</p>`}`;
+  document.getElementById("logout").addEventListener("click",()=>{ OH.Auth.logout(); location.href="index.html"; });
+});
+</script>
+</body>
+</html>

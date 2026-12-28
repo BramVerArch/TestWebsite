@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="home">
+<main id="main"><div class="wrap">
+<section class="hero">
+  <div>
+    <span class="pill" data-t>Test website · fictional shop</span>
+    <h1 data-testid="home-title" data-t>From blue and brown to olive: the egg colour farm</h1>
+    <p class="lead" data-t>Learn how chicken breeds pass on egg colour, predict what eggs a cross will lay, test yourself in the egg quiz movie, and order eggs from 12 breeds.</p>
+    <p class="row" style="max-width:520px">
+      <a class="btn" href="cross.html" data-testid="cta-cross" data-t>Try the egg colour tool</a>
+      <a class="btn secondary" href="shop.html" data-testid="cta-shop" data-t>Visit the egg shop</a>
+    </p>
+  </div>
+  <div class="hero-art card" id="hero-art"></div>
+</section>
+
+<h2 data-t>What you can do here</h2>
+<div class="grid g4">
+  <a class="card breed-card" href="wiki.html"><h3 data-t>Egg wiki</h3><p class="muted" data-t>How blue, brown and olive eggs work, plus a page for every breed.</p></a>
+  <a class="card breed-card" href="cross.html"><h3 data-t>Egg colour tool</h3><p class="muted" data-t>Pick a rooster and a hen. See which eggs their daughters will lay, and why the direction matters.</p></a>
+  <a class="card breed-card" href="quiz.html"><h3 data-t>Egg quiz movie</h3><p class="muted" data-t>An animated quiz. It's also a stable target for visual and colour checks.</p></a>
+  <a class="card breed-card" href="shop.html"><h3 data-t>Egg shop</h3><p class="muted" data-t>Eggs from €1.00 to €2.50 each. Log in to check out.</p></a>
+</div>
+
+<h2 data-t>The egg rainbow</h2>
+<p class="muted" data-t>One egg from each breed we keep, from white to deep chocolate and from sky blue to olive.</p>
+<div class="carton" id="carton" data-testid="egg-carton" style="max-width:none"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const t=I18N.t, N=b=>I18N.breed(b,"name");
+  const m = OH.breedById("marans"), a = OH.breedById("araucana");
+  const f1 = Genetics.cross(m,a).outcomes[0];
+  document.getElementById("hero-art").innerHTML =
+   `<div style="display:flex;align-items:flex-end;justify-content:center;gap:8px">
+      <div style="width:44%">${Art.chickenSVG(m.art,"rooster",{title:t("{name} rooster",{name:N(m)})})}</div>
+      <div style="width:40%">${Art.chickenSVG(a.art,"hen",{title:t("{name} hen",{name:N(a)})})}</div></div>
+    <div style="display:flex;justify-content:center;gap:14px;align-items:center;margin-top:8px">
+      <div style="width:46px">${Art.eggSVG(Genetics.eggHex(0,9),0,"h1",{label:I18N.color("Dark chocolate")})}</div><b>+</b>
+      <div style="width:46px">${Art.eggSVG(Genetics.eggHex(2,0),0,"h2",{label:I18N.color("Blue")})}</div><b>=</b>
+      <div style="width:56px">${Art.eggSVG(f1.hex,0,"h3",{label:f1.name})}</div></div>
+    <p class="small muted" style="text-align:center;margin:6px 0 0">${t("{r} rooster × {h} hen → daughters lay {c} eggs",{r:N(m),h:N(a),c:I18N.lower(f1.name)})}</p>`;
+  document.getElementById("carton").innerHTML = OH.products().sort((x,y)=>(x.blue>0)-(y.blue>0)||x.brown-y.brown)
+    .map(p=>`<a href="${p.breed?'breed.html?b='+p.id:'cross.html'}" title="${OH.esc(p.name)}: ${p.colorName}">${Art.eggSVG(p.hex,p.speckle,p.id,{label:p.name+", "+p.colorName,testid:"carton-egg-"+p.id})}</a>`).join("");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="shop">
+<main id="main"><div class="wrap">
+<h1 data-testid="shop-title" data-t>Egg shop</h1>
+<p class="lead" data-t>Fresh eggs from 12 breeds and our own olive eggers. Prices are per egg and include 6% VAT.</p>
+<div class="filters" role="group" aria-label="Filter by colour" data-t-attr="aria-label" id="filters">
+  <button data-f="all" aria-pressed="true" data-testid="filter-all" data-t>All</button>
+  <button data-f="blue" aria-pressed="false" data-testid="filter-blue" data-t>Blue</button>
+  <button data-f="green" aria-pressed="false" data-testid="filter-green" data-t>Green &amp; olive</button>
+  <button data-f="brown" aria-pressed="false" data-testid="filter-brown" data-t>Brown</button>
+  <button data-f="speckled" aria-pressed="false" data-testid="filter-speckled" data-t>Speckled</button>
+  <button data-f="white" aria-pressed="false" data-testid="filter-white" data-t>White &amp; cream</button>
+  <label for="sort" style="margin:0 0 0 auto;align-self:center" data-t>Sort</label>
+  <select id="sort" style="width:auto" data-testid="sort-select"><option value="name" data-t>Name</option><option value="price-asc" data-t>Price: low to high</option><option value="price-desc" data-t>Price: high to low</option></select>
+</div>
+<p class="small muted" id="result-count" data-testid="result-count" aria-live="polite"></p>
+<div class="grid g4" id="products" data-testid="product-grid"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const t=I18N.t; let filter="all";
+  const grid=document.getElementById("products");
+  function famMatch(p){ if(filter==="all")return true; if(filter==="speckled") return p.speckle>=1.5;
+    if(filter==="green") return p.blue>0 && p.brown>=1; if(filter==="blue") return p.blue>0 && p.brown<1;
+    if(filter==="brown") return p.blue===0 && p.brown>=2.8; if(filter==="white") return p.blue===0 && p.brown<2.8; return true; }
+  function render(){
+    const s=document.getElementById("sort").value;
+    let list=OH.products().filter(famMatch);
+    list.sort((a,b)=> s==="price-asc"?a.price-b.price : s==="price-desc"?b.price-a.price : a.name.localeCompare(b.name, I18N.lang));
+    document.getElementById("result-count").textContent = list.length===1?t("1 product"):t("{n} products",{n:list.length});
+    grid.innerHTML = list.map(p=>`
+      <article class="card product" id="p-${p.id}" data-testid="product-${p.id}" data-price="${p.price}" data-color="${p.hex}">
+        <div class="egg-wrap">${Art.eggSVG(p.hex,p.speckle,p.id,{label:p.name+", "+p.colorName,testid:"product-egg-"+p.id})}</div>
+        <h3 style="margin:0">${p.name}</h3>
+        <div class="small muted">${Genetics.label(Genetics.colorName(p.blue,p.brown),p.speckle>=1.5)} · <code>${p.hex}</code></div>
+        <div class="small">${OH.esc(p.desc)}</div>
+        <div class="price" data-testid="price-${p.id}">${OH.money(p.price)} <span class="small muted" style="font-family:system-ui;font-weight:400">${t("per egg")}</span></div>
+        <div class="row" style="align-items:center;flex-wrap:nowrap">
+          <label class="sr" for="q-${p.id}" style="margin:0;flex:none">${t("Qty")}</label>
+          <input class="qty" id="q-${p.id}" type="number" min="1" max="48" value="6" data-testid="qty-${p.id}">
+          <button class="btn small" data-add="${p.id}" data-testid="add-${p.id}" ${OH.Bugs.on?"":`aria-label="${OH.esc(t("Add {name} to basket",{name:p.name}))}"`}>${t("Add")}</button>
+        </div>
+        ${p.breed?`<a class="small" href="breed.html?b=${p.id}">${t("About the {name}",{name:I18N.breed(p.breed,"name")})}</a>`:`<a class="small" href="cross.html?rooster=marans&hen=araucana">${t("How olive eggers are made")}</a>`}
+      </article>`).join("");
+  }
+  document.getElementById("filters").addEventListener("click",e=>{
+    const b=e.target.closest("button[data-f]"); if(!b) return; filter=b.dataset.f;
+    document.querySelectorAll("#filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    render();
+  });
+  document.getElementById("sort").addEventListener("change",render);
+  grid.addEventListener("click",e=>{
+    const b=e.target.closest("[data-add]"); if(!b) return;
+    const q=document.getElementById("q-"+b.dataset.add); const n=parseInt(q.value,10);
+    if(!(n>=1&&n<=48)){ OH.toast(t("Choose a quantity from 1 to 48.")); q.focus(); return; }
+    OH.Basket.add(b.dataset.add,n); OH.toast(t("Added {n} × {name} to your basket.",{n,name:OH.productById(b.dataset.add).name}));
+  });
+  render();
+  if(location.hash){ const el=document.querySelector(location.hash); if(el){ el.scrollIntoView(); el.style.outline="3px solid var(--terra)"; } }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egg colour tool · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="cross">
+<main id="main"><div class="wrap">
+<h1 data-testid="cross-title" data-t>Egg colour tool</h1>
+<p class="lead" data-t>Pick a rooster and a hen. We'll show which eggs their <b>daughters</b> will lay, and how the result changes if you swap the rooster and hen.</p>
+
+<div class="card">
+  <div class="cross-pick">
+    <div>
+      <div class="parent-art" id="art-rooster"></div>
+      <label for="rooster" data-t>Rooster (father) ♂</label>
+      <select id="rooster" data-testid="rooster-select"></select>
+    </div>
+    <button class="btn secondary" id="swap" data-testid="swap-button" aria-label="Swap rooster and hen" data-t-attr="aria-label"><span data-t>⇄ Swap</span></button>
+    <div>
+      <div class="parent-art" id="art-hen"></div>
+      <label for="hen" data-t>Hen (mother) ♀</label>
+      <select id="hen" data-testid="hen-select"></select>
+    </div>
+  </div>
+</div>
+
+<div class="grid g2" style="margin-top:18px;align-items:start">
+  <section class="card" aria-live="polite">
+    <h2 style="margin-top:0" data-t>Daughters will lay</h2>
+    <div id="outcomes" data-testid="outcomes"></div>
+    <p class="small" id="speckle-note"></p>
+    <h3 data-t>Reversed cross</h3>
+    <div id="reverse" data-testid="reverse-result"></div>
+  </section>
+  <section class="card">
+    <h2 style="margin-top:0" data-t>Why?</h2>
+    <ol id="why" data-testid="explanation"></ol>
+    <h3 data-t>Blue gene Punnett square</h3>
+    <div id="punnett"></div>
+    <h3 data-t>Brown coating</h3>
+    <div class="bar" id="brown-bar"><i id="brown-mark"></i></div>
+    <p class="small muted" id="brown-txt"></p>
+    <h3 data-t>Sons</h3>
+    <p class="small" id="sons"></p>
+  </section>
+</div>
+<p class="small muted" style="margin-top:16px" data-t>Simplified teaching model. See <a href="wiki.html#model">About our model</a>.</p>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const G = Genetics, t=I18N.t, N=b=>I18N.breed(b,"name"), n=I18N.num;
+  const all = [...BREEDS, ...CROSS_EXTRAS];
+  const opts = all.map(b=>`<option value="${b.id}">${N(b)}</option>`).join("");
+  const R = document.getElementById("rooster"), H = document.getElementById("hen");
+  R.innerHTML = opts; H.innerHTML = opts;
+  R.value = OH.qs.get("rooster") && OH.breedById(OH.qs.get("rooster")) ? OH.qs.get("rooster") : "marans";
+  H.value = OH.qs.get("hen") && OH.breedById(OH.qs.get("hen")) ? OH.qs.get("hen") : "araucana";
+  const geno = x => x===2?"OO":x===1?"Oo":"oo";
+
+  function render(){
+    const r = OH.breedById(R.value), h = OH.breedById(H.value);
+    const res = G.cross(r,h,{bugs:OH.Bugs.on}), rev = G.cross(h,r,{bugs:OH.Bugs.on});
+    document.getElementById("art-rooster").innerHTML = Art.chickenSVG(r.art,"rooster",{title:t("{name} rooster",{name:N(r)})});
+    document.getElementById("art-hen").innerHTML = Art.chickenSVG(h.art,"hen",{title:t("{name} hen",{name:N(h)})});
+    const copies = c => c===0?t("no blue gene"):c===1?t("1 blue gene copy"):t("2 blue gene copies");
+    document.getElementById("outcomes").innerHTML = res.outcomes.map((o,i)=>`
+      <div class="outcome" style="margin-bottom:10px" data-testid="outcome-${i}" data-color="${o.hex}" data-probability="${o.probability}" data-blue-copies="${o.blueCopies}">
+        <div class="prob" data-testid="outcome-${i}-prob">${n(o.probability)}%</div>
+        ${Art.eggSVG(o.hex,o.speckle,r.id+h.id+i,{label:t("{name} egg",{name:o.name}),testid:"outcome-"+i+"-egg"})}
+        <div><b data-testid="outcome-${i}-name">${o.name}</b><br><code class="small" data-testid="outcome-${i}-hex">${o.hex}</code>
+        <div class="small muted">${copies(o.blueCopies)} · ${t("varies from")} <span class="swatch" style="background:${o.lighter}"></span>${t("to")}<span class="swatch" style="background:${o.darker};margin-left:6px"></span></div></div>
+      </div>`).join("");
+    document.getElementById("speckle-note").innerHTML = `${t("Speckles")}: <b data-testid="speckle-level" data-level="${res.speckleLevel}">${t(res.speckleLevel)}</b> (${n(res.speckle)}/3)` + (res.speckle>=1.5?". "+t("Welsummer-type speckling is expected on most eggs."):"");
+    const ro = rev.outcomes[0];
+    const diff = Math.round((rev.brown-res.brown)*10)/10;
+    document.getElementById("reverse").innerHTML = r.id===h.id ? `<p class="muted">${t("Same breed on both sides: swapping changes nothing.")}</p>` : `
+      <div class="outcome">${Art.eggSVG(ro.hex,ro.speckle,"rev"+h.id+r.id)}<div><b>${N(h)} ♂ × ${N(r)} ♀</b><br>${rev.outcomes.map(o=>n(o.probability)+"% "+I18N.lower(o.name)).join(", ")}
+      <br><span class="small" data-testid="reverse-diff" data-diff="${diff}">${diff===0?t("Same colour."):diff>0?t("Slightly darker (brown {a} vs {b}).",{a:n(rev.brown),b:n(res.brown)}):t("Slightly lighter (brown {a} vs {b}).",{a:n(rev.brown),b:n(res.brown)})}</span></div></div>`;
+    const pr=r.blue/2, ph=h.blue/2, fo=res.outcomes[0];
+    const result = fo.blueCopies>0&&res.brown>=4.5?t("Blue base with a dark brown coat: olive eggs."):fo.blueCopies>0&&res.brown>=1?t("Blue base with some brown: green eggs."):fo.blueCopies>0?t("Blue base with almost no brown: blue eggs."):t("No blue gene: brown, cream or white eggs.");
+    document.getElementById("why").innerHTML = `
+      <li>${t("<b>Blue gene.</b> Rooster {rg} passes O with {pr}% chance; hen {hg} with {ph}%. So {g}% of daughters get at least one copy.",{rg:geno(r.blue),pr:pr*100,hg:geno(h.blue),ph:ph*100,g:n(res.greenShare)})}</li>
+      <li>${t("<b>Brown coating.</b> Rooster {r}/10, hen {h}/10. Daughters get {wr}% from the rooster and {wh}% from the hen (sex-linked part comes from the father): <b>{d}/10</b>.",{r:n(r.brown),h:n(h.brown),wr:OH.Bugs.on?40:60,wh:OH.Bugs.on?60:40,d:n(res.brown)})}</li>
+      <li>${t("<b>Speckles.</b> Average of both parents: {s}/3 ({l}).",{s:n(res.speckle),l:I18N.lower(t(res.speckleLevel))})}</li>
+      <li><b>${t("Result.")}</b> ${result}</li>`;
+    const ga = r.blue===2?["O","O"]:r.blue===1?["O","o"]:["o","o"], gb = h.blue===2?["O","O"]:h.blue===1?["O","o"]:["o","o"];
+    const cell=(x,y)=>[x,y].sort().join("").replace("oO","Oo");
+    document.getElementById("punnett").innerHTML = `<table class="punnett" data-testid="punnett"><tr><th>♀ \\ ♂</th><th>${ga[0]}</th><th>${ga[1]}</th></tr>`+
+      gb.map(y=>`<tr><th>${y}</th>${ga.map(x=>`<td>${cell(x,y)}</td>`).join("")}</tr>`).join("")+`</table>`;
+    document.getElementById("brown-mark").style.left = `calc(${res.brown*10}% - 2px)`;
+    document.getElementById("brown-txt").textContent = t("Daughters' brown coating: {b} of 10.",{b:n(res.brown)});
+    document.getElementById("sons").textContent = t("Sons don't lay, but they carry genes: {g}% carry the blue gene, and they inherit brown genes from both parents. Keep a dark-egg rooster for the next generation.",{g:n(res.greenShare)});
+    history.replaceState(null,"",`?rooster=${r.id}&hen=${h.id}`);
+  }
+  R.addEventListener("change",render); H.addEventListener("change",render);
+  document.getElementById("swap").addEventListener("click",()=>{ const x=R.value; R.value=H.value; H.value=x; render(); });
+  render();
+});
+</script>
+</body>
+</html>

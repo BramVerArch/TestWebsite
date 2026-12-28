@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egg wiki · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="wiki">
+<main id="main"><div class="wrap">
+<div class="wiki-layout">
+<aside class="toc card" aria-label="On this page" data-t-attr="aria-label">
+  <b data-t>On this page</b>
+  <a href="#how" data-t>How egg colour works</a>
+  <a href="#blue" data-t>The blue gene</a>
+  <a href="#brown" data-t>Brown coating</a>
+  <a href="#olive" data-t>Olive eggs</a>
+  <a href="#direction" data-t>Rooster or hen?</a>
+  <a href="#speckles" data-t>Speckles (Welsummer)</a>
+  <a href="#generations" data-t>F1, F2 and back-crosses</a>
+  <a href="#chart" data-t>Colour chart</a>
+  <a href="#breeds" data-t>Breed pages</a>
+  <a href="#model" data-t>About our model</a>
+  <a href="#sources" data-t>Sources</a>
+</aside>
+<article>
+  <h1 data-testid="wiki-title" data-t>Egg wiki: how egg colour works</h1>
+  <p class="lead" data-t>Every egg starts white. Colour comes from two pigments, and how they combine decides whether a hen lays white, blue, brown, green or olive eggs.</p>
+
+  <section id="how">
+  <h2 data-t>How egg colour works</h2>
+  <div class="grid g2" style="align-items:center">
+    <div>
+      <ul>
+        <li data-t><b>The shell is calcium carbonate</b>, which is white on its own. A hen with no pigment genes lays white eggs (Leghorn).</li>
+        <li data-t><b>Blue (biliverdin)</b> is built into the shell while it forms. The colour runs right through: the inside of a blue egg is blue too.</li>
+        <li data-t><b>Brown (protoporphyrin)</b> is sprayed on as a coating in the last hours before laying. Inside, a brown egg is white.</li>
+        <li data-t><b>Brown on top of blue</b> gives green. The darker the brown, the more olive the egg.</li>
+      </ul>
+      <p class="small muted" data-t>Tip: earlobe colour is a rough hint. White lobes often mean white eggs, but the Penedesenca and the Cream Legbar break that rule.</p>
+    </div>
+    <div class="card" id="layers"></div>
+  </div>
+  </section>
+
+  <section id="blue">
+  <h2 data-t>The blue gene: one dominant switch</h2>
+  <p data-t>Blue shells are caused by a single dominant gene called <b>oocyan (O)</b>. Researchers traced it to a retrovirus insertion near the <i>SLCO1B3</i> gene, which switches on biliverdin transport in the shell gland. Because it's dominant, <b>one copy is enough</b> for a blue shell. Hens with two copies lay a deeper blue than hens with one.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3 data-t>Pure blue parent (OO) × non-blue (oo)</h3>
+      <table class="punnett"><tr><th></th><th>O</th><th>O</th></tr><tr><th>o</th><td>Oo</td><td>Oo</td></tr><tr><th>o</th><td>Oo</td><td>Oo</td></tr></table>
+      <p class="small" data-t>100% of the chicks carry one blue copy.</p>
+    </div>
+    <div class="card">
+      <h3 data-t>One-copy parent (Oo) × non-blue (oo)</h3>
+      <table class="punnett"><tr><th></th><th>O</th><th>o</th></tr><tr><th>o</th><td>Oo</td><td>oo</td></tr><tr><th>o</th><td>Oo</td><td>oo</td></tr></table>
+      <p class="small" data-t>50% blue carriers, 50% no blue. This is why Easter Egger crosses are a gamble.</p>
+    </div>
+  </div>
+  <p data-t>The blue gene is <b>not</b> on a sex chromosome, so it doesn't matter whether the rooster or the hen brings it.</p>
+  </section>
+
+  <section id="brown">
+  <h2 data-t>Brown coating: many genes, a sliding scale</h2>
+  <p data-t>Brown isn't one gene but many working together (polygenic), so it behaves like a dial from 0 (white) to very dark chocolate. Crossing a white layer with a dark brown layer gives daughters in between. Brown also changes with the season: eggs are darkest at the start of a laying cycle and get lighter as the hen keeps laying, and with age, stress and diet.</p>
+  <div class="bar" aria-hidden="true"></div>
+  <div class="chart-row" id="brown-row"></div>
+  </section>
+
+  <section id="olive">
+  <h2 data-t>Olive eggs: brown on blue</h2>
+  <p data-t>An <b>olive egger</b> is not a breed. It's a hen that inherited the blue gene <i>and</i> a good dose of brown coating. The classic recipe is a dark brown layer (Marans, Welsummer, Penedesenca, Barnevelder) crossed with a pure blue layer (Araucana, Ameraucana, Cream Legbar).</p>
+  <div class="chart-row" id="olive-row"></div>
+  <p class="small muted" data-t>A regular brown layer such as a Rhode Island Red gives green rather than olive eggs. You need a very dark brown parent for true olive.</p>
+  </section>
+
+  <section id="direction">
+  <h2 data-t>Rooster or hen: does the direction matter?</h2>
+  <div class="grid g2" style="align-items:start">
+  <div>
+  <p data-t><b>For the blue gene, no.</b> It sits on a normal chromosome and either parent can pass it on.</p>
+  <p data-t><b>For the brown coating, a little.</b> Breeders report that at least one brown gene is <b>sex-linked</b>, which means it sits on the Z chromosome:</p>
+  <ul>
+    <li data-t>Roosters are <b>ZZ</b>; hens are <b>ZW</b>.</li>
+    <li data-t>A daughter gets her only Z from her <b>father</b>, and her W from her mother.</li>
+    <li data-t>So the sex-linked part of the brown coating comes <b>only from the rooster</b>.</li>
+  </ul>
+  <p data-t>That's why many breeders use a <b>dark-egg rooster over blue-egg hens</b> for darker olive daughters. A dark-egg rooster also keeps more options open for later generations. The difference is usually small: both directions make olive eggers.</p>
+  <p class="small muted" data-t>In our tool, a daughter's brown = 60% rooster + 40% hen. This weighting is a teaching assumption, not a measured value.</p>
+  </div>
+  <div class="card" id="direction-demo"></div>
+  </div>
+  </section>
+
+  <section id="speckles">
+  <h2 data-t>Speckles: the Welsummer complication</h2>
+  <p data-t>Welsummers are famous for dark terracotta eggs covered in darker spots. Speckles form when pigment and calcium are laid down unevenly at the end of shell formation. Texas A&amp;M describes them as extra calcium deposits that form when calcification is disturbed. Other dark-egg breeds such as the Marans occasionally lay a lightly speckled egg, but the Welsummer is the breed known for it. To keep things clear, only Welsummers and crosses with a Welsummer parent lay speckled eggs on this site.</p>
+  <ul>
+    <li data-t>The genetics are <b>not well understood</b>. A 2023 genome study in Rhode Island Reds found speckling is partly heritable and pointed at several candidate genes.</li>
+    <li data-t>Breeders report that speckling can pass on through <b>either parent</b>. Welsummer × pure blue crosses, in either direction, often give <b>speckled olive</b> eggs.</li>
+    <li data-t>Speckle amount varies between hens <i>and</i> between eggs from the same hen.</li>
+  </ul>
+  <div class="chart-row" id="speckle-row"></div>
+  <p class="small muted" data-t>Our model averages the speckle tendency of both parents (0–3 scale) and calls an egg "speckled" from 1.5 up.</p>
+  </section>
+
+  <section id="generations">
+  <h2 data-t>F1, F2 and back-crosses</h2>
+  <table>
+    <thead><tr><th data-t>Cross</th><th data-t>Daughters lay</th></tr></thead>
+    <tbody>
+      <tr><td data-t><b>F1:</b> pure blue (2 copies) × dark brown</td><td data-t>Almost all green to olive</td></tr>
+      <tr><td data-t><b>F1:</b> one-copy blue × dark brown</td><td data-t>About half green, half brown or tinted</td></tr>
+      <tr><td data-t><b>F2:</b> olive egger × olive egger</td><td data-t>About ¾ green or blue, ¼ brown or tan</td></tr>
+      <tr><td data-t><b>Back-cross:</b> olive egger hen × dark brown rooster</td><td data-t>About half olive (often darker), half brown</td></tr>
+      <tr><td data-t><b>Back-cross:</b> olive egger hen × pure blue rooster</td><td data-t>All blue-based, mostly paler greens</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted" data-t>Summarised from Practical Self Reliance, <i>Olive Eggers</i>. Silver Homestead notes that some hatchery "F2" birds are really back-crosses unless the father is himself an olive egger.</p>
+  </section>
+
+  <section id="chart">
+  <h2 data-t>Colour chart (for testers)</h2>
+  <p data-t>Every egg colour on this site comes from this chart. The hex values are fixed, so you can use them in automated colour checks.</p>
+  <div style="overflow-x:auto"><table id="chart-table" data-testid="colour-chart"></table></div>
+  </section>
+
+  <section id="breeds">
+  <h2 data-t>Breed pages</h2>
+  <div class="grid g4" id="breed-cards"></div>
+  </section>
+
+  <section id="model">
+  <h2 data-t>About our model</h2>
+  <div class="notice warn" data-t>This site uses a simplified model to explain the principles and to give testers predictable results. Real birds vary by line, age, season and diet. Don't use it to plan a real breeding programme without checking with a breeder.</div>
+  </section>
+
+  <section id="sources">
+  <h2 data-t>Sources</h2>
+  <ul class="src" id="src-list"></ul>
+  <p class="small muted" data-t>Breed pages also list breed-specific sources. Photos come from Wikimedia Commons, each credited under its own licence.</p>
+  </section>
+</article>
+</div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const G = Genetics, t=I18N.t, N=b=>I18N.breed(b,"name"), CN=(c,b)=>I18N.color(G.colorName(c,b));
+  document.getElementById("layers").innerHTML = `
+   <svg viewBox="0 0 360 200" role="img" aria-label="${t("Three eggs: white shell, blue shell and blue shell with brown coating")}">
+    ${[[t("White shell"),"#F6F1E8",null],[t("Blue in the shell"),"#B4DCDD",null],[t("Brown coat on blue"),"#B4DCDD","#8A4F2E"]].map(([lab,c,coat],i)=>{
+      const x=20+i*115, P="M45 4 C70 4 86 46 86 72 C86 98 68 112 45 112 C22 112 4 98 4 72 C4 46 20 4 45 4Z"; return `<g transform="translate(${x} 20)">
+       <path d="${P}" fill="${c}" stroke="#bbb"/>${coat?`<path d="${P}" fill="${coat}" opacity=".45"/>`:''}
+       <text x="45" y="140" text-anchor="middle" font-size="12" fill="#2B2A26">${lab}</text></g>`;}).join("")}
+    <text x="180" y="190" text-anchor="middle" font-size="11" fill="#6B675C">${t("white + blue pigment + brown coating = olive")}</text></svg>`;
+  const row = (id, items) => document.getElementById(id).innerHTML = items.map(([lab,hex,sp,seed])=>
+     `<figure>${Art.eggSVG(hex,sp||0,seed||lab,{label:lab})}<figcaption>${lab}<br><code>${hex}</code></figcaption></figure>`).join("");
+  row("brown-row",[0,2,3.5,5,7,9].map(b=>[CN(0,b),G.eggHex(0,b)]));
+  row("olive-row",[0.5,2,3.5,5,6.5,9].map(b=>[CN(2,b),G.eggHex(2,b)]));
+  const w=OH.breedById("welsummer"), cl=OH.breedById("cream-legbar"), lg=OH.breedById("leghorn");
+  const s1=G.cross(w,cl).outcomes[0], s2=G.cross(cl,w).outcomes[0], s3=G.cross(w,lg).outcomes[0];
+  const X=(r,h,o)=>`${N(r)} ♂ × ${N(h)} ♀: ${I18N.lower(o.name)}`;
+  row("speckle-row",[[N(w),G.eggHex(0,w.brown),3,"w"],[X(w,cl,s1),s1.hex,s1.speckle,"s1"],[X(cl,w,s2),s2.hex,s2.speckle,"s2"],[X(w,lg,s3),s3.hex,s3.speckle,"s3"]]);
+  const m=OH.breedById("marans"), a=OH.breedById("araucana");
+  const d1=G.cross(m,a).outcomes[0], d2=G.cross(a,m).outcomes[0];
+  document.getElementById("direction-demo").innerHTML = `
+    <h3 style="margin-top:0">${t("Same breeds, two directions")}</h3>
+    <div class="outcome">${Art.eggSVG(d1.hex,0,"d1",{label:d1.name})}<div><b>${N(m)} ♂ × ${N(a)} ♀</b><br>${d1.name} · ${t("brown")} ${I18N.num(d1.brown)}/10 · <code>${d1.hex}</code></div></div>
+    <div class="outcome" style="margin-top:10px">${Art.eggSVG(d2.hex,0,"d2",{label:d2.name})}<div><b>${N(a)} ♂ × ${N(m)} ♀</b><br>${d2.name} · ${t("brown")} ${I18N.num(d2.brown)}/10 · <code>${d2.hex}</code></div></div>
+    <p class="small muted">${t("The dark-egg rooster gives a slightly darker olive.")}</p>`;
+  let rows = `<thead><tr><th>${t("Brown")}</th><th>${t("No blue gene")}</th><th>${t("1 blue copy")}</th><th>${t("2 blue copies")}</th></tr></thead><tbody>`;
+  for(let b=0;b<=10;b++){ rows += `<tr><td>${b}</td>${[0,1,2].map(c=>`<td><span class="swatch" style="background:${G.eggHex(c,b)}"></span>${CN(c,b)} <code class="small">${G.eggHex(c,b)}</code></td>`).join("")}</tr>`; }
+  document.getElementById("chart-table").innerHTML = rows+"</tbody>";
+  document.getElementById("breed-cards").innerHTML = BREEDS.map(b=>`
+    <a class="card breed-card" href="breed.html?b=${b.id}" data-testid="breed-card-${b.id}">
+      <div class="art"><div style="width:52%">${Art.chickenSVG(b.art,"hen")}</div><div style="width:24%">${Art.eggSVG(G.eggHex(b.blue,b.brown),b.speckle,b.id)}</div></div>
+      <b>${N(b)}</b><span class="small muted">${t("{a}–{b} eggs/year",{a:b.eggsPerYear[0],b:b.eggsPerYear[1]})} · ${G.label(G.colorName(b.blue,b.brown), b.speckle>=1.5)}</span></a>`).join("");
+  document.getElementById("src-list").innerHTML = SOURCES.genetics.map(s=>`<li><a href="${s.u}" target="_blank" rel="noopener">${s.t}</a></li>`).join("");
+});
+</script>
+</body>
+</html>

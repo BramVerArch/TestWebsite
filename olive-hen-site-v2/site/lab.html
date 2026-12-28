@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test lab · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="lab">
+<main id="main"><div class="wrap">
+<h1 data-testid="lab-title" data-t>Test lab</h1>
+<p class="lead" data-t>Settings for test sessions. These only affect your own browser.</p>
+<div class="grid g2" style="align-items:start">
+<div class="card">
+  <h2 style="margin-top:0" data-t>Bug mode</h2>
+  <p data-t>Turns on a set of planted defects. The list of bugs is kept by your test lead, not on this site.</p>
+  <label style="font-weight:400"><input type="checkbox" id="bugs" style="width:auto" data-testid="bug-toggle"> <span data-t>Bug mode on</span></label>
+  <p class="small muted" data-t>Shortcut: add <code>?bugs=on</code> or <code>?bugs=off</code> to any page address.</p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0" data-t>Reset</h2>
+  <p data-t>Clear the basket, orders, login, discount codes and lockout timer.</p>
+  <button class="btn secondary" id="reset" data-testid="reset-all" data-t>Reset all test data</button>
+  <p class="small" id="reset-msg" aria-live="polite"></p>
+</div>
+<div class="card">
+  <h2 style="margin-top:0" data-t>Test hooks</h2>
+  <ul class="small">
+    <li data-t>Elements carry <code>data-testid</code> attributes.</li>
+    <li data-t>Every egg drawing carries <code>data-egg-color</code> with its exact hex colour. The egg's centre is always plain base colour, so a screenshot can be checked pixel by pixel.</li>
+    <li data-t>The quiz movie can be paused at any second: <code>quiz.html?mode=movie&amp;t=12&amp;paused=1</code>.</li>
+    <li data-t>Switch language with the menu at the top, or add <code>?lang=en</code>, <code>?lang=nl</code> or <code>?lang=fr</code> to the address.</li>
+    <li data-t>The quiz exposes <code>window.eggQuiz</code> for scripted control.</li>
+  </ul>
+</div>
+</div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const cb=document.getElementById("bugs"); cb.checked=OH.Bugs.on;
+  cb.addEventListener("change",()=>{ OH.Bugs.set(cb.checked); location.reload(); });
+  document.getElementById("reset").addEventListener("click",()=>{
+    ["oh_basket","oh_orders","oh_coupons","oh_lock"].forEach(k=>OH.LS.del(k)); OH.Auth.logout();
+    try{ Object.keys(sessionStorage).filter(k=>k.startsWith("oh_photo_")).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
+    document.getElementById("reset-msg").textContent=I18N.t("All test data cleared."); document.querySelector("[data-testid=basket-count]").textContent="0";
+  });
+});
+</script>
+</body>
+</html>

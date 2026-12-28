@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="checkout">
+<main id="main"><div class="wrap">
+<h1 data-testid="checkout-title" data-t>Checkout</h1>
+<div id="co-root"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!OH.Auth.require("checkout.html")) return;
+  const t=I18N.t, root=document.getElementById("co-root"), u=OH.Auth.user();
+  if(!OH.Basket.items().length){ root.innerHTML=`<div class="card" data-testid="checkout-empty">${t("Your basket is empty.")} <a href="shop.html">${t("Go to the shop")}</a>.</div>`; return; }
+  root.innerHTML=`<form id="co" novalidate class="grid g2" style="grid-template-columns:2fr 1fr;align-items:start" data-testid="checkout-form">
+   <div class="card">
+    <p class="small muted">${t("Logged in as")} <b data-testid="co-user">${u.email}</b></p>
+    <h2 style="margin-top:0">${t("Delivery")}</h2>
+    <div class="row">
+      <label style="font-weight:400"><input type="radio" name="delivery" value="standard" checked style="width:auto" data-testid="delivery-standard"> ${t("Home delivery ({a}, free from {b})",{a:OH.money(495),b:OH.money(2500)})}</label>
+      <label style="font-weight:400"><input type="radio" name="delivery" value="pickup" style="width:auto" data-testid="delivery-pickup"> ${t("Pick up at the farm (free)")}</label>
+    </div>
+    <label for="name">${t("Full name")}</label><input id="name" autocomplete="name" value="${OH.esc(u.name)}" data-testid="co-name"><div class="field-error" data-err="name"></div>
+    <div id="addr">
+      <label for="street">${t("Street and number")}</label><input id="street" autocomplete="street-address" data-testid="co-street"><div class="field-error" data-err="street"></div>
+      <div class="row"><div><label for="postcode">${t("Postcode")}</label><input id="postcode" inputmode="numeric" autocomplete="postal-code" data-testid="co-postcode"><div class="field-error" data-err="postcode"></div></div>
+      <div><label for="city">${t("City")}</label><input id="city" autocomplete="address-level2" data-testid="co-city"><div class="field-error" data-err="city"></div></div></div>
+      <label for="country">${t("Country")}</label><select id="country" data-testid="co-country"><option value="Belgium">${t("Belgium")}</option><option value="Netherlands">${t("Netherlands")}</option><option value="Luxembourg">${t("Luxembourg")}</option></select>
+    </div>
+    <label for="phone">${t("Phone (optional)")}</label><input id="phone" type="tel" autocomplete="tel" data-testid="co-phone"><div class="field-error" data-err="phone"></div>
+    <h2>${t("Payment (fake)")}</h2>
+    <div class="notice small">${t("No real payment is taken. Test card: <code>4111 1111 1111 1111</code>, any future expiry date, any 3-digit CVC.")}</div>
+    <div class="row">
+      <label style="font-weight:400"><input type="radio" name="pay" value="card" checked style="width:auto" data-testid="pay-card"> ${t("Card")}</label>
+      <label style="font-weight:400"><input type="radio" name="pay" value="bancontact" style="width:auto" data-testid="pay-bancontact"> Bancontact</label>
+      <label style="font-weight:400"><input type="radio" name="pay" value="invoice" style="width:auto" data-testid="pay-invoice"> ${t("Invoice")}</label>
+    </div>
+    <div id="card-fields">
+      <label for="card">${t("Card number")}</label><input id="card" inputmode="numeric" autocomplete="cc-number" data-testid="co-card"><div class="field-error" data-err="card"></div>
+      <div class="row"><div><label for="exp">${t("Expiry (MM/YY)")}</label><input id="exp" placeholder="${t("MM/YY")}" autocomplete="cc-exp" data-testid="co-exp"><div class="field-error" data-err="exp"></div></div>
+      <div><label for="cvc">CVC</label><input id="cvc" inputmode="numeric" autocomplete="cc-csc" data-testid="co-cvc"><div class="field-error" data-err="cvc"></div></div></div>
+    </div>
+    <label style="font-weight:400;margin-top:16px"><input type="checkbox" id="terms" style="width:auto" data-testid="co-terms"> ${t("I accept the (fictional) terms and conditions")}</label>
+    <div class="field-error" data-err="terms"></div>
+   </div>
+   <aside class="card"><h2 style="margin-top:0">${t("Order summary")}</h2><div id="sum"></div>
+    <button class="btn terra" type="submit" style="width:100%;justify-content:center;margin-top:10px" data-testid="place-order">${t("Place order")}</button>
+    <div class="notice err" id="form-error" role="alert" hidden data-testid="form-error"></div></aside>
+  </form>`;
+  const $=id=>document.getElementById(id);
+  const delivery=()=>document.querySelector("input[name=delivery]:checked").value;
+  const pay=()=>document.querySelector("input[name=pay]:checked").value;
+  function summary(){
+    const T=OH.Basket.totals(delivery());
+    $("sum").innerHTML=`<table class="small"><tbody>${T.lines.map(l=>`<tr><td>${l.qty} × ${l.p.name}</td><td style="text-align:right">${OH.money(l.line)}</td></tr>`).join("")}
+     <tr><td>${t("Subtotal")}</td><td style="text-align:right" data-testid="co-subtotal">${OH.money(T.subtotal)}</td></tr>
+     ${T.discount?`<tr><td>${t("Discount")}</td><td style="text-align:right">−${OH.money(T.discount)}</td></tr>`:""}
+     <tr><td>${t("Delivery")}</td><td style="text-align:right" data-testid="co-shipping">${T.shipping?OH.money(T.shipping):t("Free")}</td></tr>
+     <tr><td><b>${t("Total")}</b></td><td style="text-align:right" data-testid="co-total"><b>${OH.money(T.total)}</b></td></tr>
+     <tr><td class="muted">${T.vatLabel}</td><td class="muted" style="text-align:right" data-testid="co-vat">${OH.money(T.vat)}</td></tr></tbody></table>`;
+    $("addr").hidden = delivery()==="pickup"; $("card-fields").hidden = pay()!=="card";
+    return T;
+  }
+  $("co").addEventListener("change",summary); summary();
+  const luhn=n=>{ let s=0,alt=false; for(let i=n.length-1;i>=0;i--){ let d=+n[i]; if(alt){d*=2;if(d>9)d-=9;} s+=d; alt=!alt;} return s%10===0; };
+  function validate(){
+    const e={}; const v=id=>$(id).value.trim();
+    if(v("name").length<2) e.name=t("Enter your full name.");
+    if(delivery()==="standard"){
+      if(!v("street")) e.street=t("Enter your street and house number.");
+      const pc=v("postcode"), c=$("country").value;
+      if(c==="Belgium"&&!/^[1-9]\d{3}$/.test(pc)) e.postcode=t("Enter a 4-digit Belgian postcode.");
+      if(c==="Netherlands"&&!/^[1-9]\d{3}\s?[A-Za-z]{2}$/.test(pc)) e.postcode=t("Enter a Dutch postcode, e.g. 1234 AB.");
+      if(c==="Luxembourg"&&!/^(L-)?\d{4}$/.test(pc)) e.postcode=t("Enter a Luxembourg postcode, e.g. L-1234.");
+      if(!v("city")) e.city=t("Enter your city.");
+    }
+    if(v("phone")&&!/^\+?[0-9 ()-]{8,16}$/.test(v("phone"))) e.phone=t("Enter a valid phone number.");
+    if(pay()==="card"){
+      const n=v("card").replace(/\s/g,"");
+      if(!/^\d{13,19}$/.test(n)||!luhn(n)) e.card=t("Enter a valid card number.");
+      const m=v("exp").match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      if(!m) e.exp=t("Use the format MM/YY."); else { const exp=new Date(2000+ +m[2], +m[1], 1); if(exp<=new Date()) e.exp=t("This card has expired."); }
+      if(!/^\d{3}$/.test(v("cvc"))) e.cvc=t("Enter the 3-digit CVC.");
+    }
+    if(!$("terms").checked) e.terms=t("Please accept the terms to continue.");
+    document.querySelectorAll("[data-err]").forEach(el=>{ el.textContent=e[el.dataset.err]||""; el.dataset.testid="err-"+el.dataset.err; });
+    return e;
+  }
+  $("co").addEventListener("submit",ev=>{
+    ev.preventDefault();
+    const e=validate(), fe=$("form-error");
+    if(Object.keys(e).length){ fe.textContent=Object.keys(e).length>1?t("Please fix {n} fields.",{n:Object.keys(e).length}):t("Please fix 1 field."); fe.hidden=false; return; }
+    fe.hidden=true;
+    const T=summary(); const d=new Date();
+    const id="OH-"+d.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Math.floor(1000+Math.random()*9000));
+    OH.Orders.add({id, email:u.email, date:d.toISOString(), delivery:delivery(), pay:pay(), total:T.total, vat:T.vat,
+      lines:T.lines.map(l=>({id:l.id,name:l.p.name,qty:l.qty,unit:l.unit,line:l.line}))});
+    OH.Basket.clear();
+    location.href="confirmation.html?order="+id;
+  });
+});
+</script>
+</body>
+</html>

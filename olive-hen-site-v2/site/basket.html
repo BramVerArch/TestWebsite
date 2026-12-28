@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basket · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="basket">
+<main id="main"><div class="wrap">
+<h1 data-testid="basket-title" data-t>Your basket</h1>
+<div id="basket-root"></div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const t=I18N.t, root=document.getElementById("basket-root");
+  function render(msg){
+    const T=OH.Basket.totals();
+    if(!T.lines.length){ root.innerHTML=`<div class="card" data-testid="basket-empty"><p>${t("Your basket is empty.")}</p><a class="btn" href="shop.html">${t("Go to the shop")}</a></div>`; return; }
+    root.innerHTML=`<div class="grid g2" style="grid-template-columns:2fr 1fr;align-items:start">
+    <div class="card"><table data-testid="basket-table"><thead><tr><th>${t("Eggs")}</th><th>${t("Price")}</th><th>${t("Qty")}</th><th>${t("Total")}</th><th></th></tr></thead><tbody>
+    ${T.lines.map(l=>`<tr data-testid="line-${l.id}"><td><span style="display:inline-block;width:26px;vertical-align:middle">${Art.eggSVG(l.p.hex,l.p.speckle,l.id)}</span> ${l.p.name}</td>
+      <td data-testid="line-unit-${l.id}">${OH.money(l.unit)}</td>
+      <td><input type="number" class="qty" min="0" max="48" value="${l.qty}" data-qty="${l.id}" aria-label="${OH.esc(t("Quantity of {name}",{name:l.p.name}))}" data-testid="line-qty-${l.id}"></td>
+      <td data-testid="line-total-${l.id}">${OH.money(l.line)}</td>
+      <td><button class="btn small secondary" data-rm="${l.id}" data-testid="remove-${l.id}" aria-label="${OH.esc(t("Remove {name}",{name:l.p.name}))}">${t("Remove")}</button></td></tr>`).join("")}
+    </tbody></table></div>
+    <aside class="card">
+      <h2 style="margin-top:0">${t("Summary")}</h2>
+      <table><tbody>
+        <tr><td>${t("Subtotal")}</td><td data-testid="subtotal" style="text-align:right">${OH.money(T.subtotal)}</td></tr>
+        ${T.discount?`<tr><td>${t("Discount")} (OLIVE10${T.coupons>1?" ×"+T.coupons:""})</td><td data-testid="discount" style="text-align:right">−${OH.money(T.discount)}</td></tr>`:""}
+        <tr><td>${t("Delivery")}</td><td data-testid="shipping" style="text-align:right">${T.shipping?OH.money(T.shipping):t("Free")}</td></tr>
+        <tr><td><b>${t("Total")}</b></td><td data-testid="total" style="text-align:right"><b>${OH.money(T.total)}</b></td></tr>
+        <tr><td class="small muted">${T.vatLabel}</td><td class="small muted" data-testid="vat" style="text-align:right">${OH.money(T.vat)}</td></tr>
+      </tbody></table>
+      <p class="small muted">${t("Free delivery from {a} after discount. Otherwise {b}.",{a:OH.money(2500),b:OH.money(495)})}</p>
+      <label for="coupon">${t("Discount code")}</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="coupon" data-testid="coupon-input" placeholder="${t("e.g. OLIVE10")}"><button class="btn secondary" id="apply" data-testid="coupon-apply" style="flex:none">${t("Apply")}</button></div>
+      <div class="field-error" id="coupon-msg" data-testid="coupon-msg" aria-live="polite">${msg||""}</div>
+      <a class="btn terra" style="width:100%;justify-content:center;margin-top:8px" href="checkout.html" data-testid="to-checkout">${t("Checkout")}</a>
+      <p class="small muted" style="text-align:center">${t("You'll need to log in first.")}</p>
+    </aside></div>`;
+  }
+  root.addEventListener("change",e=>{ const i=e.target.closest("[data-qty]"); if(i){ OH.Basket.setQty(i.dataset.qty,i.value); render(); }});
+  root.addEventListener("click",e=>{
+    const r=e.target.closest("[data-rm]"); if(r){ OH.Basket.remove(r.dataset.rm); render(); return; }
+    if(e.target.id==="apply"){ const res=OH.Basket.applyCoupon(document.getElementById("coupon").value); render(res.msg);
+      const m=document.getElementById("coupon-msg"); if(m) m.style.color=res.ok?"var(--ok)":"var(--danger)"; }
+  });
+  render();
+});
+</script>
+</body>
+</html>

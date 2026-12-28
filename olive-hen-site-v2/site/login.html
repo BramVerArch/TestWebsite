@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Log in · The Olive Hen</title>
+<meta name="claude:search" content="A fictional egg shop and egg colour test website, The Olive Hen. Visitors read an egg colour wiki with breed pages, predict egg colours from crossing a rooster and a hen, play an animated egg quiz, and buy eggs with a fake login and checkout. Built as a practice target for test automation.">
+<meta name="description" content="The Olive Hen: a fictional egg-colour test website for test automation practice.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 76'%3E%3Cpath d='M30 2 C46 2 58 30 58 48 C58 64 46 74 30 74 C14 74 2 64 2 48 C2 30 14 2 30 2Z' fill='%237F9A5F'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/data.js"></script>
+<script src="js/i18n-ui.js"></script>
+<script src="js/i18n-breeds.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/genetics.js"></script>
+<script src="js/art.js"></script>
+<script src="js/common.js"></script>
+</head>
+<body data-page="login">
+<main id="main"><div class="wrap">
+<div class="grid g2" style="align-items:start;max-width:900px">
+<form class="card" id="login-form" novalidate data-testid="login-form">
+  <h1 style="margin-top:0" data-t>Log in</h1>
+  <p class="muted" id="login-reason" data-testid="login-reason"></p>
+  <label for="email" data-t>Email</label>
+  <input id="email" type="email" autocomplete="username" data-testid="login-email" aria-describedby="email-err">
+  <div class="field-error" id="email-err" aria-live="polite"></div>
+  <label for="password" data-t>Password</label>
+  <input id="password" type="password" autocomplete="current-password" data-testid="login-password" aria-describedby="pw-err">
+  <div class="field-error" id="pw-err" aria-live="polite"></div>
+  <div class="notice err" id="login-error" data-testid="login-error" role="alert" hidden></div>
+  <button class="btn" type="submit" style="margin-top:12px" data-testid="login-submit" data-t>Log in</button>
+</form>
+<aside class="card">
+  <h2 style="margin-top:0" data-t>Test accounts</h2>
+  <p class="small muted" data-t>This is a fake login for testing. Passwords are stored in the page code, which is fine for a test site but never for a real one.</p>
+  <table class="small" data-testid="test-accounts"><thead><tr><th data-t>Email</th><th data-t>Password</th><th data-t>Behaviour</th></tr></thead><tbody>
+    <tr><td>tester@olivehen.test</td><td>Olive2027!</td><td data-t>Normal user</td></tr>
+    <tr><td>breeder@olivehen.test</td><td>Marans#9</td><td data-t>Normal user</td></tr>
+    <tr><td>locked@olivehen.test</td><td>Locked123!</td><td data-t>Account locked</td></tr>
+  </tbody></table>
+  <p class="small" data-t>Three wrong attempts block logging in for 30 seconds.</p>
+</aside>
+</div>
+</div></main>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+  const t=I18N.t; const next = OH.qs.get("next");
+  const safeNext = next && /^[a-z]+\.html(\?.*)?$/.test(next) ? next : "account.html";
+  if(next) document.getElementById("login-reason").textContent = next.startsWith("checkout")?t("Please log in to continue to checkout."):t("Please log in to continue to that page.");
+  if(OH.Auth.user()) document.getElementById("login-reason").textContent = t("You're already logged in as {email}.",{email:OH.Auth.user().email});
+  document.getElementById("login-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    const em=document.getElementById("email"), pw=document.getElementById("password"), err=document.getElementById("login-error");
+    let ok=true; err.hidden=true;
+    document.getElementById("email-err").textContent = !em.value.trim()?t("Enter your email address."):(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em.value.trim())?t("Enter a valid email address."):"");
+    document.getElementById("pw-err").textContent = pw.value?"":t("Enter your password.");
+    if(document.getElementById("email-err").textContent||document.getElementById("pw-err").textContent) return;
+    const r=OH.Auth.login(em.value,pw.value);
+    if(!r.ok){ err.textContent=r.msg; err.dataset.code=r.code; err.hidden=false; return; }
+    location.href=safeNext;
+  });
+});
+</script>
+</body>
+</html>
