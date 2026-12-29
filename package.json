@@ -1,0 +1,29 @@
+{
+  "name": "testwebsite",
+  "version": "1.0.0",
+  "description": "> A fictional egg shop and egg colour wiki, built as a **safe, realistic practice target for manual testing, test automation and AI-assisted testing with GitHub Agentic Workflows**.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BramVerArch/TestWebsite.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/BramVerArch/TestWebsite/issues"
+  },
+  "homepage": "https://github.com/BramVerArch/TestWebsite#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  },
+  "script": {
+    "test:e2e": "playwright test"
+  }
+}
